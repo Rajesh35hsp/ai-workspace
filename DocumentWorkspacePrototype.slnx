@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/assistant-svc/" />
+  <Folder Name="/assistant-svc/src/" />
+  <Folder Name="/assistant-svc/src/Host/">
+    <Project Path="assistant-svc/src/Host/AssistantApi.csproj" />
+  </Folder>
+  <Folder Name="/ingestion/" />
+  <Folder Name="/ingestion/src/" />
+  <Folder Name="/ingestion/src/Functions/">
+    <Project Path="ingestion/src/Functions/IngestionFunctions.csproj" />
+  </Folder>
+  <Folder Name="/search-svc/" />
+  <Folder Name="/search-svc/src/" />
+  <Folder Name="/search-svc/src/Host/">
+    <Project Path="search-svc/src/Host/SearchApi.csproj" />
+  </Folder>
+  <Folder Name="/workspace-api/" />
+  <Folder Name="/workspace-api/src/" />
+  <Folder Name="/workspace-api/src/Host/">
+    <Project Path="workspace-api/src/Host/WorkspaceApi.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,6 @@
+@SearchApi_HostAddress = http://localhost:5220
+
+GET {{SearchApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
