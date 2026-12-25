@@ -10,3 +10,4 @@ crash.*.log
 **/node_modules/
 **/dist/
 **/local.settings.json
+/workspace-api/src/Host/appsettings.Local.json

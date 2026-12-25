@@ -34,3 +34,19 @@ output "application_insights_connection_string" {
   value     = azurerm_application_insights.this.connection_string
   sensitive = true
 }
+
+output "entra_tenant_id" {
+  value = data.azuread_client_config.current.tenant_id
+}
+
+output "workspace_api_client_id" {
+  value = azuread_application.workspace_api.client_id
+}
+
+output "workspace_api_scope" {
+  value = "api://ai-workspace-api-${var.environment}/Workspace.Access"
+}
+
+output "workspace_spa_client_id" {
+  value = azuread_application.workspace_spa.client_id
+}
