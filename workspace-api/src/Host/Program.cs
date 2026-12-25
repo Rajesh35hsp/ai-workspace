@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi;
+using WorkspaceApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,8 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddControllers();
+builder.Services.AddDbContext<WorkspaceDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("WorkspaceDb")));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
