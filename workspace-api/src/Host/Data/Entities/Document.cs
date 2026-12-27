@@ -16,5 +16,7 @@ public sealed class Document
 
     public DateTime CreatedAtUtc { get; set; }
 
+    public DocumentProcessingStatus Status { get; set; } = DocumentProcessingStatus.PendingUpload;
+
     public Workspace Workspace { get; set; } = null!;
 }

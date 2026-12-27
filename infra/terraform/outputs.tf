@@ -6,6 +6,10 @@ output "storage_account_name" {
   value = azurerm_storage_account.this.name
 }
 
+output "storage_blob_service_uri" {
+  value = azurerm_storage_account.this.primary_blob_endpoint
+}
+
 output "service_bus_namespace" {
   value = azurerm_servicebus_namespace.this.name
 }

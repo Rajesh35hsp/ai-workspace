@@ -37,6 +37,10 @@ public sealed class WorkspaceDbContext(DbContextOptions<WorkspaceDbContext> opti
                 .IsRequired();
             entity.Property(document => document.CreatedAtUtc)
                 .HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(document => document.Status)
+                .HasConversion<string>()
+                .HasMaxLength(32)
+                .HasDefaultValue(DocumentProcessingStatus.PendingUpload);
             entity.HasIndex(document => document.BlobName)
                 .IsUnique();
             entity.HasIndex(document => new { document.WorkspaceId, document.CreatedAtUtc });

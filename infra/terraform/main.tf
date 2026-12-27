@@ -35,6 +35,16 @@ resource "azurerm_storage_account" "this" {
   account_replication_type = "LRS"
   min_tls_version          = "TLS1_2"
   tags                     = local.common_tags
+
+  blob_properties {
+    cors_rule {
+      allowed_headers    = ["*"]
+      allowed_methods    = ["PUT"]
+      allowed_origins    = ["http://localhost:4200"]
+      exposed_headers    = ["ETag", "x-ms-request-id"]
+      max_age_in_seconds = 3600
+    }
+  }
 }
 
 resource "azurerm_storage_container" "documents" {
@@ -47,6 +57,18 @@ resource "azurerm_storage_container" "processed" {
   name                  = "processed"
   storage_account_id    = azurerm_storage_account.this.id
   container_access_type = "private"
+}
+
+resource "azurerm_role_assignment" "developer_blob_delegator" {
+  scope                = azurerm_storage_account.this.id
+  role_definition_name = "Storage Blob Delegator"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
+resource "azurerm_role_assignment" "developer_documents_blob_contributor" {
+  scope                = azurerm_storage_container.documents.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
 }
 
 resource "azurerm_storage_table" "ingestion_state" {

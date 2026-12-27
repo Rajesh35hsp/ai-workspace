@@ -35,6 +35,7 @@ function createMsalInterceptorConfig(): MsalInterceptorConfiguration {
     protectedResourceMap: new Map([
       [`${entraConfig.workspaceApiUrl}/WeatherForecast`, [entraConfig.workspaceApiScope]],
       [`${entraConfig.workspaceApiUrl}/api/workspaces`, [entraConfig.workspaceApiScope]],
+      [`${entraConfig.workspaceApiUrl}/api/workspaces/*`, [entraConfig.workspaceApiScope]],
     ]),
   };
 }

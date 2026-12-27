@@ -100,19 +100,113 @@
             <ul class="workspace-list">
               @for (workspace of workspaces(); track workspace.id) {
                 <li class="workspace-item">
-                  <span class="workspace-icon" aria-hidden="true">{{
-                    workspace.name.slice(0, 1).toUpperCase()
-                  }}</span>
-                  <span class="workspace-info">
-                    <strong>{{ workspace.name }}</strong>
-                    <span>Created {{ formatDate(workspace.createdAtUtc) }}</span>
-                  </span>
+                  <button
+                    type="button"
+                    class="workspace-select"
+                    [class.selected]="selectedWorkspaceId() === workspace.id"
+                    (click)="selectWorkspace(workspace.id)"
+                  >
+                    <span class="workspace-icon" aria-hidden="true">{{
+                      workspace.name.slice(0, 1).toUpperCase()
+                    }}</span>
+                    <span class="workspace-info">
+                      <strong>{{ workspace.name }}</strong>
+                      <span>Created {{ formatDate(workspace.createdAtUtc) }}</span>
+                    </span>
+                  </button>
                 </li>
               }
             </ul>
           }
         </section>
       </div>
+
+      @if (selectedWorkspace(); as selected) {
+        <section class="panel document-panel" aria-labelledby="documents-title">
+          <div class="documents-heading">
+            <div>
+              <p class="eyebrow">WORKSPACE FILES</p>
+              <h2 id="documents-title">{{ selected.name }}</h2>
+            </div>
+            <button
+              type="button"
+              class="text-button"
+              (click)="reloadDocuments()"
+              [disabled]="isLoadingDocuments() || isUploading()"
+            >
+              Refresh
+            </button>
+          </div>
+
+          <div class="upload-control">
+            <label class="file-picker primary-button" [class.disabled]="isUploading()">
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                aria-label="Choose a PDF to upload"
+                [disabled]="isUploading()"
+                (change)="uploadSelectedFile($event)"
+              />
+              {{ isUploading() ? 'Uploading…' : 'Choose PDF' }}
+            </label>
+            <span>PDF only · 25 MiB maximum · stored in private Blob Storage</span>
+          </div>
+
+          @if (isUploading()) {
+            <div class="upload-progress" role="status" aria-live="polite">
+              <div class="progress-label">
+                <strong>{{ uploadingFileName() }}</strong>
+                <span>{{ uploadProgressPercent() }}%</span>
+              </div>
+              <progress [value]="uploadProgressBytes()" [max]="uploadTotalBytes()"></progress>
+              <span
+                >{{ formatBytes(uploadProgressBytes()) }} of
+                {{ formatBytes(uploadTotalBytes()) }}</span
+              >
+            </div>
+          }
+
+          @if (documentError(); as error) {
+            <div class="inline-error" role="alert">
+              <p>{{ error }}</p>
+              @if (!isUploading()) {
+                <button type="button" class="text-button" (click)="reloadDocuments()">
+                  Refresh documents
+                </button>
+              }
+            </div>
+          }
+          @if (documentMessage(); as message) {
+            <p class="message success" role="status">{{ message }}</p>
+          }
+
+          @if (isLoadingDocuments()) {
+            <p class="empty-state" role="status">Loading documents…</p>
+          } @else if (documents().length === 0) {
+            <div class="empty-state compact">
+              <span class="empty-icon" aria-hidden="true">PDF</span>
+              <strong>No documents yet</strong>
+              <span>Choose a PDF to upload it to this workspace.</span>
+            </div>
+          } @else {
+            <ul class="document-list">
+              @for (document of documents(); track document.id) {
+                <li class="document-item">
+                  <span class="document-icon" aria-hidden="true">PDF</span>
+                  <span class="document-info">
+                    <strong>{{ document.fileName }}</strong>
+                    <span>
+                      {{ formatBytes(document.sizeBytes) }} ·
+                      {{ formatDate(document.createdAtUtc) }}
+                    </span>
+                  </span>
+                  <span class="status-badge">{{ formatDocumentStatus(document.status) }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
 
       @if (workspaceMessage(); as message) {
         <p class="message success" role="status">{{ message }}</p>

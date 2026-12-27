@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Azure.Identity;
+using Azure.Storage.Blobs;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi;
 using WorkspaceApi.Data;
+using WorkspaceApi.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +18,19 @@ if (builder.Environment.IsDevelopment())
 builder.Services.AddControllers();
 builder.Services.AddDbContext<WorkspaceDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("WorkspaceDb")));
+builder.Services.AddSingleton(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var serviceUri = configuration["Storage:BlobServiceUri"];
+    if (!Uri.TryCreate(serviceUri, UriKind.Absolute, out var blobServiceUri) ||
+        blobServiceUri.Scheme != Uri.UriSchemeHttps)
+    {
+        throw new InvalidOperationException("Storage:BlobServiceUri must be an absolute HTTPS URI.");
+    }
+
+    return new BlobServiceClient(blobServiceUri, new DefaultAzureCredential());
+});
+builder.Services.AddSingleton<BlobUploadSasService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
