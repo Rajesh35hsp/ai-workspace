@@ -33,10 +33,8 @@ function createMsalInterceptorConfig(): MsalInterceptorConfiguration {
   return {
     interactionType: InteractionType.Redirect,
     protectedResourceMap: new Map([
-      [
-        `${entraConfig.workspaceApiUrl}/WeatherForecast`,
-        [entraConfig.workspaceApiScope],
-      ],
+      [`${entraConfig.workspaceApiUrl}/WeatherForecast`, [entraConfig.workspaceApiScope]],
+      [`${entraConfig.workspaceApiUrl}/api/workspaces`, [entraConfig.workspaceApiScope]],
     ]),
   };
 }
@@ -61,5 +59,5 @@ export const appConfig: ApplicationConfig = {
     },
     MsalService,
     MsalBroadcastService,
-  ]
+  ],
 };

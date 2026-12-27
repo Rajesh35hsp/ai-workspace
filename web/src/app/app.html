@@ -1,47 +1,159 @@
-<main class="page">
-  <section class="login-card" aria-labelledby="page-title">
-    <p class="eyebrow">Document Workspace Prototype</p>
-    <h1 id="page-title">Microsoft sign-in</h1>
-    <p class="intro">
-      Sign in with your organization account, then call the protected Workspace API.
-    </p>
+<main class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Document Workspace home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span>Document Workspace</span>
+    </a>
 
     @if (accountName(); as name) {
-      <div class="account-panel">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Signed in as <strong>{{ name }}</strong></span>
-      </div>
-
-      <div class="actions">
-        <button type="button" (click)="callWeatherApi()" [disabled]="isLoading()">
-          {{ isLoading() ? 'Calling API…' : 'Call protected Weather API' }}
-        </button>
-        <button type="button" class="secondary" (click)="signOut()">Sign out</button>
+      <div class="topbar-account">
+        <span class="account-name">{{ name }}</span>
+        <button type="button" class="text-button" (click)="signOut()">Sign out</button>
       </div>
     } @else {
-      <button type="button" class="primary-button" (click)="signIn()">
-        Sign in with Microsoft
-      </button>
+      <button type="button" class="text-button" (click)="signIn()">Sign in</button>
     }
+  </header>
+
+  <section class="content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">ORGANIZATION KNOWLEDGE</p>
+        <h1 id="page-title">Workspaces</h1>
+        <p class="intro">Create and browse shared spaces for your organization’s documents.</p>
+      </div>
+      @if (accountName()) {
+        <span class="access-badge"
+          ><span class="status-dot" aria-hidden="true"></span>Shared with your organization</span
+        >
+      }
+    </div>
 
     @if (authError(); as error) {
       <p class="message error" role="alert">{{ error }}</p>
     }
 
-    @if (apiMessage(); as message) {
-      <p class="message" role="status">{{ message }}</p>
-    }
+    @if (accountName()) {
+      <div class="workspace-layout">
+        <section class="panel create-panel" aria-labelledby="create-title">
+          <div class="panel-heading">
+            <span class="panel-icon" aria-hidden="true">+</span>
+            <div>
+              <h2 id="create-title">Create a workspace</h2>
+              <p>Workspaces are visible to everyone in your organization.</p>
+            </div>
+          </div>
 
-    @if (forecasts(); as results) {
-      <section class="results" aria-labelledby="results-title">
-        <h2 id="results-title">Protected API response</h2>
-        @for (item of results; track item.date) {
-          <div class="forecast-row">
-            <span>{{ item.date }}</span>
-            <strong>{{ item.summary }}</strong>
-            <span>{{ item.temperatureC }} °C</span>
+          <form (submit)="createWorkspace(); $event.preventDefault()">
+            <label for="workspace-name">Workspace name</label>
+            <input
+              id="workspace-name"
+              name="workspaceName"
+              type="text"
+              [value]="workspaceName"
+              (input)="onWorkspaceNameInput($event)"
+              required
+              maxlength="200"
+              placeholder="e.g. Operations handbook"
+            />
+            <div class="input-hint">
+              <span>Choose a clear name people will recognize.</span>
+              <span>{{ workspaceName.length }}/200</span>
+            </div>
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="
+                !workspaceName.trim() || workspaceName.length > 200 || isCreatingWorkspace()
+              "
+            >
+              {{ isCreatingWorkspace() ? 'Creating…' : 'Create workspace' }}
+            </button>
+          </form>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="workspace-list-title">
+          <div class="list-heading">
+            <div>
+              <p class="eyebrow">YOUR ORGANIZATION</p>
+              <h2 id="workspace-list-title">All workspaces</h2>
+            </div>
+            <span class="count-badge">{{ workspaces().length }}</span>
+          </div>
+
+          @if (workspaceError(); as error) {
+            <div class="inline-error" role="alert">
+              <p>{{ error }}</p>
+              <button type="button" class="text-button" (click)="reloadWorkspaces()">
+                Try again
+              </button>
+            </div>
+          } @else if (isLoadingWorkspaces()) {
+            <p class="empty-state" role="status">Loading workspaces…</p>
+          } @else if (workspaces().length === 0) {
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">W</span>
+              <strong>No workspaces yet</strong>
+              <span>Create the first shared workspace to get started.</span>
+            </div>
+          } @else {
+            <ul class="workspace-list">
+              @for (workspace of workspaces(); track workspace.id) {
+                <li class="workspace-item">
+                  <span class="workspace-icon" aria-hidden="true">{{
+                    workspace.name.slice(0, 1).toUpperCase()
+                  }}</span>
+                  <span class="workspace-info">
+                    <strong>{{ workspace.name }}</strong>
+                    <span>Created {{ formatDate(workspace.createdAtUtc) }}</span>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+
+      @if (workspaceMessage(); as message) {
+        <p class="message success" role="status">{{ message }}</p>
+      }
+
+      <details class="diagnostics">
+        <summary>Authentication demo: protected Weather API</summary>
+        <p>
+          Use this sample endpoint to confirm the Workspace API accepts your Entra access token.
+        </p>
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="callWeatherApi()"
+          [disabled]="isLoading()"
+        >
+          {{ isLoading() ? 'Calling API…' : 'Call protected Weather API' }}
+        </button>
+        @if (apiMessage(); as message) {
+          <p class="message" role="status">{{ message }}</p>
+        }
+        @if (forecasts(); as results) {
+          <div class="forecast-list">
+            @for (item of results; track item.date) {
+              <div class="forecast-row">
+                <span>{{ formatDate(item.date) }}</span>
+                <strong>{{ item.summary }}</strong>
+                <span>{{ item.temperatureC }} °C</span>
+              </div>
+            }
           </div>
         }
+      </details>
+    } @else {
+      <section class="sign-in-panel">
+        <div class="sign-in-symbol" aria-hidden="true">↗</div>
+        <h2>Sign in to view your workspaces</h2>
+        <p>Use your organization account to access and create shared workspaces.</p>
+        <button type="button" class="primary-button" (click)="signIn()">
+          Sign in with Microsoft
+        </button>
       </section>
     }
   </section>
